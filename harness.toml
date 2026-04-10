@@ -1,0 +1,71 @@
+# harness.toml — Language definitions
+#
+# This is the ONLY file the harness has that contains language-specific
+# commands. The Go binary, hooks, agents, and AGENTS.md are all language-
+# agnostic. Adding a new language is purely additive: add a [language.X]
+# section here and it works.
+#
+# Substitutions in command templates:
+#   {file}  → the test file path
+#   {test}  → the specific test name (may be empty)
+#
+# Glob patterns are matched against `basename(path)` only.
+
+# ─────────────────────────── Python ───────────────────────────
+[language.python]
+test_globs   = ["test_*.py", "*_test.py"]
+source_globs = ["*.py"]
+test_run     = "python -m pytest {file}::{test} -v --tb=short"
+test_all     = "python -m pytest -v --tb=short"
+lint         = "ruff check . --fix && ruff format . --check"
+type_check   = "mypy . --strict"
+working_dir  = ""  # leave empty to run from project root
+
+# ───────────────────────── TypeScript ─────────────────────────
+[language.typescript]
+test_globs   = ["*.test.ts", "*.spec.ts", "*.test.tsx", "*.spec.tsx"]
+source_globs = ["*.ts", "*.tsx"]
+test_run     = "pnpm vitest run {file} -t \"{test}\""
+test_all     = "pnpm vitest run"
+lint         = "pnpm biome check"
+type_check   = "pnpm tsc --noEmit"
+working_dir  = ""
+
+# ───────────────────────────── Go ─────────────────────────────
+[language.go]
+test_globs   = ["*_test.go"]
+source_globs = ["*.go"]
+test_run     = "go test -run {test} -v ./..."
+test_all     = "go test ./... -v -race -count=1"
+lint         = "go vet ./... && staticcheck ./..."
+type_check   = ""  # Go's compiler does this; no separate step
+working_dir  = ""
+
+# ──────────────────────────── Rust ────────────────────────────
+# Uncomment if you have a Rust project. The binary needs no changes.
+#
+# [language.rust]
+# test_globs   = ["*.rs"]
+# source_globs = ["*.rs"]
+# test_run     = "cargo test {test} -- --nocapture"
+# test_all     = "cargo test"
+# lint         = "cargo clippy -- -D warnings"
+# type_check   = "cargo check"
+
+# ─────────────────────────── Ruby ────────────────────────────
+# [language.ruby]
+# test_globs   = ["*_spec.rb", "*_test.rb"]
+# source_globs = ["*.rb"]
+# test_run     = "bundle exec rspec {file} -e \"{test}\""
+# test_all     = "bundle exec rspec"
+# lint         = "bundle exec rubocop"
+# type_check   = "bundle exec srb tc"
+
+# ─────────────────────── Java (JUnit 5) ─────────────────────
+# [language.java]
+# test_globs   = ["*Test.java", "*IT.java"]
+# source_globs = ["*.java"]
+# test_run     = "mvn test -Dtest={test}"
+# test_all     = "mvn test"
+# lint         = "mvn checkstyle:check"
+# type_check   = "mvn compile"

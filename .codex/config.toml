@@ -1,0 +1,45 @@
+# .codex/config.toml
+
+model = "gpt-5.4"
+model_reasoning_effort = "high"
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"
+project_doc_max_bytes = 65536
+web_search = "cached"
+review_model = "gpt-5.4"
+
+[features]
+multi_agent = true
+shell_snapshot = true
+codex_hooks = true
+
+[tui]
+notifications = true
+notification_method = "auto"
+show_tooltips = false
+
+[agents]
+max_depth = 1
+max_concurrent = 4
+
+[agents.explorer]
+guidance = "Explore the codebase. Read AGENTS.md. Use rg for fast search. Report structured summaries."
+
+[agents.worker]
+guidance = "Read docs/status.md first. Use the harness binary for every TDD cycle. Never bypass it."
+
+# ── Profiles ──
+
+[profiles.impl]
+model = "gpt-5.2"
+model_reasoning_effort = "medium"
+
+[profiles.quick]
+model = "gpt-5"
+model_reasoning_effort = "low"
+
+[profiles.auto]
+model = "gpt-5.4"
+model_reasoning_effort = "high"
+approval_policy = "never"
+sandbox_mode = "workspace-write"
